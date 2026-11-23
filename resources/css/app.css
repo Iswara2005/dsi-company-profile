@@ -1,0 +1,81 @@
+@import 'tailwindcss';
+
+@source '../**/*.blade.php';
+@source '../**/*.js';
+
+/* Font dihosting sendiri (GUIDE bagian 8: dilarang CDN). File ada di resources/fonts/, diproses Vite. */
+@font-face {
+    font-family: 'Montserrat';
+    src: url('../fonts/montserrat.ttf') format('truetype');
+    font-weight: 100 900;
+    font-style: normal;
+    font-display: swap;
+}
+
+@theme {
+    --font-sans: 'Montserrat', ui-sans-serif, system-ui, sans-serif;
+    --font-heading: 'Montserrat', ui-sans-serif, system-ui, sans-serif;
+
+    /* Warna diambil dari logo perusahaan (merah dan hitam pekat) */
+    --color-brand-red: #fa0203;
+    --color-brand-red-dark: #c40205;
+    --color-brand-black: #0a0a0a;
+
+    /* Animasi muncul untuk teks hero (dipakai lewat class animate-hero-rise) */
+    --animate-hero-rise: hero-rise 0.7s ease-out both;
+
+    /* Pita hero memanjang dari tepi kanan (dipakai lewat class animate-bar-in) */
+    --animate-bar-in: bar-in 0.9s cubic-bezier(0.22, 1, 0.36, 1) both;
+
+    /* Hero: foto 'mengendap' dari sedikit diperbesar, dan lapisan gelap muncul perlahan */
+    --animate-hero-zoom: hero-zoom 1.4s cubic-bezier(0.22, 1, 0.36, 1) both;
+    --animate-hero-fade: hero-fade 0.8s ease-out both;
+
+    @keyframes hero-zoom {
+        from {
+            transform: scale(1.06);
+        }
+        to {
+            transform: none;
+        }
+    }
+
+    @keyframes hero-fade {
+        from {
+            opacity: 0;
+        }
+        to {
+            opacity: 1;
+        }
+    }
+
+    @keyframes hero-rise {
+        from {
+            opacity: 0;
+            transform: translateY(1.5rem);
+        }
+        to {
+            opacity: 1;
+            transform: none;
+        }
+    }
+
+    @keyframes bar-in {
+        from {
+            transform: scaleX(0);
+        }
+        to {
+            transform: none;
+        }
+    }
+}
+@layer base {
+    h1, h2, h3, h4, h5, h6 {
+        font-family: var(--font-heading);
+    }
+
+    /* Sembunyikan elemen Alpine sampai Alpine siap (mencegah kedipan menu HP) */
+    [x-cloak] {
+        display: none !important;
+    }
+}
