@@ -16,17 +16,21 @@
                              description="Catatan otomatis login, logout, dan siapa yang menambah, mengubah, atau menghapus data." />
     </div>
 
-    <nav class="mt-6 flex flex-wrap gap-2" aria-label="Filter jenis aktivitas">
-        <x-admin.filter-tab :href="route('admin.dashboard')" :active="! $active">
-            Semua ({{ $counts['all'] }})
-        </x-admin.filter-tab>
+    <div class="mt-6">
+        <x-admin.filter-dropdown :label="$active ? $tabs[$active] : 'Semua aktivitas'"
+                                 :count="$active ? ($counts[$active] ?? 0) : $counts['all']">
+            <x-admin.filter-option :href="route('admin.dashboard')" :active="! $active" :count="$counts['all']">
+                Semua aktivitas
+            </x-admin.filter-option>
 
-        @foreach ($tabs as $value => $title)
-            <x-admin.filter-tab :href="route('admin.dashboard', ['action' => $value])" :active="$active === $value">
-                {{ $title }} ({{ $counts[$value] ?? 0 }})
-            </x-admin.filter-tab>
-        @endforeach
-    </nav>
+            @foreach ($tabs as $value => $title)
+                <x-admin.filter-option :href="route('admin.dashboard', ['action' => $value])"
+                                       :active="$active === $value" :count="$counts[$value] ?? 0">
+                    {{ $title }}
+                </x-admin.filter-option>
+            @endforeach
+        </x-admin.filter-dropdown>
+    </div>
 
     <x-admin.card flush class="mt-6">
         @if ($logs->isEmpty())

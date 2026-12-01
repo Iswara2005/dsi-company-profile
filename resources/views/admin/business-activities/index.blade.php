@@ -3,7 +3,7 @@
 @section('title', 'Layanan')
 
 @section('content')
-    <x-admin.page-header title="Layanan" description="Tahan ikon ≡ di kiri lalu geser baris untuk memindahkan posisi layanan. Urutan tersimpan otomatis dan sama dengan tampilan di halaman Bidang Usaha.">
+    <x-admin.page-header title="Layanan" description="Atur bagian utama (hero) halaman Bidang Usaha, lalu tahan ikon ≡ di kiri daftar layanan dan geser baris untuk memindahkan posisi layanan. Urutan tersimpan otomatis dan sama dengan tampilan di halaman Bidang Usaha.">
         <x-slot:actions>
             <x-ui.button :href="route('admin.business-activities.create')" size="sm" class="gap-2">
                 <x-ui.icon name="plus" stroke="2.5" class="h-4 w-4" />
@@ -11,6 +11,8 @@
             </x-ui.button>
         </x-slot:actions>
     </x-admin.page-header>
+
+    <x-admin.hero-editor page="business-lines" :hero="$hero" :content="$heroContent" class="mt-8" />
 
     <x-admin.card flush class="mt-8">
         @if ($activities->isEmpty())
@@ -32,15 +34,15 @@
                                 </span>
                             @endif
                         </td>
-                        <td class="px-6 py-3">
-                            <p class="font-medium text-brand-black">{{ $activity->title }}</p>
-                            <p class="mt-0.5 max-w-md truncate text-xs text-neutral-400">{{ $activity->short }}</p>
+                        <td class="w-full px-6 py-3">
+                            <p class="font-medium leading-snug text-brand-black">{{ $activity->title }}</p>
+                            <p class="mt-1 text-xs leading-relaxed text-neutral-500">{{ $activity->short }}</p>
                         </td>
                         <td class="whitespace-nowrap px-6 py-3">
                             <x-ui.badge>{{ $groups[$activity->group_slug] ?? $activity->group_slug }}</x-ui.badge>
                         </td>
                         <td class="px-6 py-3">
-                            <div class="flex items-center justify-end gap-1">
+                            <div class="flex items-center justify-end gap-1 whitespace-nowrap">
                                 <x-ui.button :href="route('admin.business-activities.edit', $activity)" variant="secondary" size="xs">Edit</x-ui.button>
                                 <x-ui.confirm-delete
                                     :action="route('admin.business-activities.destroy', $activity)"
@@ -55,4 +57,4 @@
             <x-admin.pagination :paginator="$activities" />
         @endif
     </x-admin.card>
-@endsection 
+@endsection

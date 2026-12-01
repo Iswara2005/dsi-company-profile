@@ -1,4 +1,4 @@
-{{-- Props: hero (array: image, title, description, button [label, route] - opsional). Hero seragam untuk semua halaman, dengan animasi masuk ringan (hanya opacity/transform, dimatikan otomatis bagi pengguna yang mengaktifkan 'reduce motion'). Foto di latar; panel gelap miring di kiri (area teks) dengan garis merah tipis di tepinya yang memudar ke bawah; area kanan memperlihatkan foto lebih terang. Bentuk diatur lewat --top dan --bottom (lebar panel di sisi atas dan bawah). Jika image kosong, latar hitam --}}
+{{-- Props: hero (array: image, title, description, button [label, route] - opsional). Hero seragam untuk semua halaman, dengan animasi masuk ringan (hanya opacity/transform, dimatikan otomatis bagi pengguna yang mengaktifkan 'reduce motion'). Judul putih penuh (penanda [[ ]] pada judul dibuang). Foto di latar; panel gelap miring di kiri (area teks) dengan garis merah tipis di tepinya yang memudar ke bawah; area kanan memperlihatkan foto lebih terang. Bentuk diatur lewat --top dan --bottom (lebar panel di sisi atas dan bawah). Jika image kosong, latar hitam --}}
 @props(['hero'])
 
 @use('App\Helpers\TitleHelper')
@@ -23,7 +23,7 @@
 
     <div class="mx-auto w-full max-w-7xl px-6 py-24">
         <div class="max-w-2xl">
-            <h1 class="text-4xl font-extrabold leading-[1.1] tracking-tight text-balance motion-safe:animate-hero-rise [animation-delay:100ms] sm:text-5xl">{{ TitleHelper::highlight($hero['title']) }}</h1>
+            <h1 class="text-4xl font-extrabold leading-[1.1] tracking-tight text-balance text-white motion-safe:animate-hero-rise [animation-delay:100ms] sm:text-5xl">{{ TitleHelper::plain($hero['title']) }}</h1>
             <div class="mt-6 h-1 w-16 origin-left rounded bg-brand-red motion-safe:animate-bar-in [animation-delay:350ms]"></div>
             <p class="mt-6 text-lg leading-relaxed text-neutral-200 motion-safe:animate-hero-rise [animation-delay:300ms]">{{ $hero['description'] }}</p>
 

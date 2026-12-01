@@ -26,7 +26,7 @@ class AboutService
     /**
      * @param  array<string, mixed>  $data  isian teks (profile, vision, missions, advantages_intro, advantages)
      * @param  array<string, UploadedFile|null>  $uploads  foto baru, kuncinya nama kolom
-     * @param  array<int, string>  $removals  nama kolom foto yang ingin dikosongkan
+     * @param  array<int, string>  $removals  nama kolom foto buatan admin yang dibuang, sehingga halaman kembali memakai foto bawaan
      */
     public function update(array $data, array $uploads = [], array $removals = []): AboutPage
     {
@@ -64,19 +64,20 @@ class AboutService
 
     /**
      * Isi awal halaman dari config/company.php. Dipakai seeder dan sebagai cadangan
-     * selama tabel about_pages masih kosong.
+     * selama tabel about_pages masih kosong. Kolom foto dikosongkan agar halaman memakai
+     * foto bawaan (about.image dan about.advantages_image di config).
      */
     public function defaults(): array
     {
         $about = config('company.about');
 
         return [
-            'image' => $about['image'],
+            'image' => null,
             'profile' => implode("\n\n", $about['profile']),
             'vision' => $about['vision'],
             'missions' => array_map(fn (string $text) => ['text' => $text], $about['missions']),
             'advantages_intro' => $about['advantages_intro'],
-            'advantages_image' => $about['advantages_image'],
+            'advantages_image' => null,
             'advantages' => $about['advantages'],
         ];
     }

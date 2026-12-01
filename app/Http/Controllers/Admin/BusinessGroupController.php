@@ -46,9 +46,14 @@ class BusinessGroupController extends Controller
             ->with('success', 'Kelompok berhasil ditambahkan.');
     }
 
+    // 'preview' = bentuk kartu yang sama dengan halaman publik, 'defaultImage' = foto bawaan (null jika tidak ada)
     public function edit(BusinessGroup $businessGroup): View
     {
-        return view('admin.business-groups.edit', ['group' => $businessGroup]);
+        return view('admin.business-groups.edit', [
+            'group' => $businessGroup,
+            'preview' => $this->businessGroupService->findGroup($businessGroup->slug),
+            'defaultImage' => $this->businessGroupService->defaultImage($businessGroup),
+        ]);
     }
 
     public function update(UpdateBusinessGroupRequest $request, BusinessGroup $businessGroup): RedirectResponse
@@ -56,10 +61,11 @@ class BusinessGroupController extends Controller
         try {
             $this->businessGroupService->update(
                 $businessGroup,
-                $request->safe()->except(['image', 'icon_image', 'remove_icon_image']),
+                $request->safe()->except(['image', 'icon_image', 'remove_icon_image', 'reset_image']),
                 $request->file('image'),
                 $request->file('icon_image'),
                 $request->boolean('remove_icon_image'),
+                $request->boolean('reset_image'),
             );
         } catch (Throwable $e) {
             report($e);
@@ -78,7 +84,7 @@ class BusinessGroupController extends Controller
         } catch (Throwable $e) {
             report($e);
 
-            return back()->with('error', 'Gagal menghapus kelompok. Pastikan tidak ada layanan di dalamnya.');
+            return back()->with('error', 'Gagal menghapus kelompok.');
         }
 
         return redirect()->route('admin.business-groups.index')

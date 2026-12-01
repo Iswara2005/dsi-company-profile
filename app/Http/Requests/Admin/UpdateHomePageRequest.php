@@ -34,7 +34,10 @@ class UpdateHomePageRequest extends FormRequest
             'highlights.*.icon' => ['required', Rule::in(array_keys(config('admin.group_icons')))],
             'highlights.*.title' => ['required', 'string', 'max:255'],
             'highlights.*.description' => ['required', 'string', 'max:1000'],
-            'highlights.*.image' => ['nullable', 'url', 'max:500'],
+            'highlights.*.image' => ['nullable', 'string', 'max:500'],
+            'highlights.*.default_image' => ['nullable', 'url', 'max:500'],
+            'highlights.*.reset_image' => ['boolean'],
+            'highlights.*.image_file' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
         ];
     }
 
@@ -60,12 +63,15 @@ class UpdateHomePageRequest extends FormRequest
             'highlights.*.title.max' => 'Judul keunggulan maksimal 255 karakter.',
             'highlights.*.description.required' => 'Setiap keunggulan wajib punya deskripsi.',
             'highlights.*.description.max' => 'Deskripsi keunggulan maksimal 1000 karakter.',
-            'highlights.*.image.url' => 'Link foto harus berupa alamat lengkap yang diawali https://.',
-            'highlights.*.image.max' => 'Link foto maksimal 500 karakter.',
+            'highlights.*.image_file.image' => 'Foto keunggulan harus berupa gambar.',
+            'highlights.*.image_file.mimes' => 'Format foto keunggulan harus JPG, PNG, atau WebP.',
+            'highlights.*.image_file.max' => 'Ukuran foto keunggulan maksimal 2 MB.',
+            'highlights.*.image_file.uploaded' => 'Foto keunggulan gagal diunggah. Pastikan ukurannya maksimal 2 MB.',
         ];
     }
 
-    // Baris dianggap kosong jika judul dan deskripsinya kosong (ikon selalu terisi pilihan awal)
+    // Baris dianggap kosong jika judul dan deskripsinya kosong dan tanpa foto baru (ikon selalu terisi pilihan awal).
+    // Urutan kunci (nomor baris) sengaja dipertahankan agar file foto yang diunggah tetap cocok dengan barisnya
     private function normalizedHighlights(): array
     {
         return collect($this->input('highlights', []))
@@ -75,9 +81,10 @@ class UpdateHomePageRequest extends FormRequest
                 'title' => trim((string) ($row['title'] ?? '')),
                 'description' => trim((string) ($row['description'] ?? '')),
                 'image' => trim((string) ($row['image'] ?? '')) ?: null,
+                'default_image' => trim((string) ($row['default_image'] ?? '')) ?: null,
+                'reset_image' => filter_var($row['reset_image'] ?? false, FILTER_VALIDATE_BOOLEAN),
             ])
-            ->filter(fn (array $row) => $row['title'] !== '' || $row['description'] !== '')
-            ->values()
+            ->filter(fn (array $row, $index) => $row['title'] !== '' || $row['description'] !== '' || $this->hasFile("highlights.$index.image_file"))
             ->all();
     }
 }

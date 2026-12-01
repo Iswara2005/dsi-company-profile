@@ -55,6 +55,19 @@ class HomePageTest extends TestCase
         ]);
     }
 
+    // Satu baris keunggulan dengan foto yang sudah tersimpan dan foto bawaan
+    private function highlightWithPhoto(string $path, array $overrides = []): array
+    {
+        return [
+            'icon' => 'bolt',
+            'title' => 'Cepat',
+            'description' => 'Layanan yang cepat.',
+            'image' => $path,
+            'default_image' => 'https://example.com/bawaan.jpg',
+            ...$overrides,
+        ];
+    }
+
     public function test_tamu_dialihkan_ke_halaman_login(): void
     {
         $this->get('/admin/home')->assertRedirect(route('login'));
@@ -69,6 +82,7 @@ class HomePageTest extends TestCase
         $this->get('/admin/home')
             ->assertOk()
             ->assertSee('Bagian Utama (Hero)')
+            ->assertSee('Foto latar kartu')
             ->assertSee(config('company.heroes.home.title'));
     }
 
@@ -81,8 +95,7 @@ class HomePageTest extends TestCase
 
         $this->assertDatabaseCount('home_pages', 1);
 
-        // Judul tanpa penanda [[ ]]: kata terakhirnya dibungkus <span> merah oleh TitleHelper,
-        // jadi yang dicek hanya bagian awalnya
+        // Judul hero tampil putih tanpa penanda merah, jadi cukup dicek bagian awalnya
         $this->get('/')
             ->assertOk()
             ->assertSee('Judul Beranda')
@@ -176,13 +189,129 @@ class HomePageTest extends TestCase
         ]))->assertSessionHasErrors('highlights.0.icon');
     }
 
-    public function test_link_foto_keunggulan_harus_berupa_url(): void
+    public function test_foto_keunggulan_bisa_diunggah(): void
     {
         $this->login();
 
         $this->put('/admin/home', $this->payload([
-            'highlights' => [['icon' => 'bolt', 'title' => 'Cepat', 'description' => 'Layanan yang cepat.', 'image' => 'bukan-url']],
-        ]))->assertSessionHasErrors('highlights.0.image');
+            'highlights' => [[
+                'icon' => 'bolt',
+                'title' => 'Cepat',
+                'description' => 'Layanan yang cepat.',
+                'image' => '',
+                'image_file' => $this->photo('keunggulan.jpg'),
+            ]],
+        ]))->assertRedirect(route('admin.home.edit'));
+
+        $path = HomePage::firstOrFail()->highlights[0]['image'];
+
+        $this->assertNotNull($path);
+        Storage::disk('public')->assertExists($path);
+    }
+
+    public function test_foto_keunggulan_selain_gambar_ditolak(): void
+    {
+        $this->login();
+
+        $this->put('/admin/home', $this->payload([
+            'highlights' => [[
+                'icon' => 'bolt',
+                'title' => 'Cepat',
+                'description' => 'Layanan yang cepat.',
+                'image' => '',
+                'image_file' => UploadedFile::fake()->create('dokumen.pdf', 100, 'application/pdf'),
+            ]],
+        ]))->assertSessionHasErrors('highlights.0.image_file');
+    }
+
+    public function test_foto_keunggulan_lebih_dari_2_mb_ditolak(): void
+    {
+        $this->login();
+
+        $this->put('/admin/home', $this->payload([
+            'highlights' => [[
+                'icon' => 'bolt',
+                'title' => 'Cepat',
+                'description' => 'Layanan yang cepat.',
+                'image' => '',
+                'image_file' => UploadedFile::fake()->create('besar.jpg', 3000, 'image/jpeg'),
+            ]],
+        ]))->assertSessionHasErrors('highlights.0.image_file');
+    }
+
+    public function test_mengganti_foto_keunggulan_menghapus_file_lama(): void
+    {
+        $this->login();
+        Storage::disk('public')->put('home/highlights/lama.jpg', 'isi');
+        $this->makeHome(['highlights' => [$this->highlightWithPhoto('home/highlights/lama.jpg')]]);
+
+        $this->put('/admin/home', $this->payload([
+            'highlights' => [$this->highlightWithPhoto('home/highlights/lama.jpg', ['image_file' => $this->photo('baru.jpg')])],
+        ]))->assertRedirect(route('admin.home.edit'));
+
+        $path = HomePage::firstOrFail()->highlights[0]['image'];
+
+        Storage::disk('public')->assertMissing('home/highlights/lama.jpg');
+        Storage::disk('public')->assertExists($path);
+    }
+
+    public function test_foto_keunggulan_bisa_dikembalikan_ke_foto_bawaan(): void
+    {
+        $this->login();
+        Storage::disk('public')->put('home/highlights/lama.jpg', 'isi');
+        $this->makeHome(['highlights' => [$this->highlightWithPhoto('home/highlights/lama.jpg')]]);
+
+        $this->put('/admin/home', $this->payload([
+            'highlights' => [$this->highlightWithPhoto('home/highlights/lama.jpg', ['reset_image' => '1'])],
+        ]))->assertRedirect(route('admin.home.edit'));
+
+        $highlight = HomePage::firstOrFail()->highlights[0];
+
+        $this->assertNull($highlight['image']);
+        $this->assertSame('https://example.com/bawaan.jpg', $highlight['default_image']);
+        Storage::disk('public')->assertMissing('home/highlights/lama.jpg');
+
+        // Tanpa foto buatan admin, kartu di website memakai foto bawaan
+        $this->get('/')->assertSee('https://example.com/bawaan.jpg', false);
+    }
+
+    public function test_menghapus_baris_keunggulan_menghapus_fotonya(): void
+    {
+        $this->login();
+        Storage::disk('public')->put('home/highlights/lama.jpg', 'isi');
+        $this->makeHome(['highlights' => [
+            $this->highlightWithPhoto('home/highlights/lama.jpg'),
+            ['icon' => 'bolt', 'title' => 'Lain', 'description' => 'Deskripsi lain.', 'image' => null],
+        ]]);
+
+        $this->put('/admin/home', $this->payload([
+            'highlights' => [['icon' => 'bolt', 'title' => 'Lain', 'description' => 'Deskripsi lain.', 'image' => '']],
+        ]))->assertRedirect(route('admin.home.edit'));
+
+        $this->assertCount(1, HomePage::firstOrFail()->highlights);
+        Storage::disk('public')->assertMissing('home/highlights/lama.jpg');
+    }
+
+    public function test_path_foto_sembarang_dari_form_diabaikan(): void
+    {
+        $this->login();
+        Storage::disk('public')->put('home/punya-lain.jpg', 'isi');
+
+        $this->put('/admin/home', $this->payload([
+            'highlights' => [['icon' => 'bolt', 'title' => 'Cepat', 'description' => 'Layanan yang cepat.', 'image' => 'home/punya-lain.jpg']],
+        ]))->assertRedirect(route('admin.home.edit'));
+
+        $this->assertNull(HomePage::firstOrFail()->highlights[0]['image']);
+        Storage::disk('public')->assertExists('home/punya-lain.jpg');
+    }
+
+    public function test_data_lama_dengan_link_foto_tetap_tampil_sebagai_foto_bawaan(): void
+    {
+        $this->makeHome(['highlights' => [
+            ['icon' => 'bolt', 'title' => 'Cepat', 'description' => 'Layanan yang cepat.', 'image' => 'https://example.com/lama.jpg'],
+        ]]);
+
+        $this->get('/')->assertSee('https://example.com/lama.jpg', false);
     }
 
     public function test_mengganti_foto_hero_menghapus_file_lama(): void

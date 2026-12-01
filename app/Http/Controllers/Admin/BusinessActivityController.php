@@ -9,6 +9,7 @@ use App\Http\Requests\Admin\UpdateBusinessActivityRequest;
 use App\Models\BusinessActivity;
 use App\Services\BusinessActivityService;
 use App\Services\BusinessGroupService;
+use App\Services\PageHeroService;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Throwable;
@@ -18,6 +19,7 @@ class BusinessActivityController extends Controller
     public function __construct(
         private BusinessActivityService $businessActivityService,
         private BusinessGroupService $businessGroupService,
+        private PageHeroService $pageHeroService,
     ) {}
 
     public function index(): View
@@ -25,6 +27,8 @@ class BusinessActivityController extends Controller
         return view('admin.business-activities.index', [
             'activities' => $this->businessActivityService->paginate(),
             'groups' => $this->businessGroupService->options(),
+            'hero' => $this->pageHeroService->hero('business-lines'),
+            'heroContent' => $this->pageHeroService->content('business-lines'),
         ]);
     }
 
@@ -54,6 +58,8 @@ class BusinessActivityController extends Controller
         return view('admin.business-activities.edit', [
             'activity' => $businessActivity,
             'groups' => $this->businessGroupService->options(),
+            // Gambaran kartu layanan seperti di website, supaya admin tahu layanan mana yang sedang diedit
+            'preview' => $this->businessActivityService->findActivity($businessActivity->slug),
         ]);
     }
 

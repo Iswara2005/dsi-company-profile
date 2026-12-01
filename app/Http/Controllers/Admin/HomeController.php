@@ -14,9 +14,16 @@ class HomeController extends Controller
 {
     public function __construct(private HomeService $homeService) {}
 
+    // 'home' = data untuk form, 'content' = bentuk yang sama dengan halaman publik (untuk gambaran di atas form)
     public function edit(): View
     {
-        return view('admin.home.edit', ['home' => $this->homeService->home()]);
+        $home = $this->homeService->home();
+
+        return view('admin.home.edit', [
+            'home' => $home,
+            'content' => $this->homeService->content(),
+            'highlightRows' => $this->homeService->highlightRows(old('highlights', $home->highlights ?? [])),
+        ]);
     }
 
     public function update(UpdateHomePageRequest $request): RedirectResponse

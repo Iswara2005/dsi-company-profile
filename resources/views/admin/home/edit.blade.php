@@ -3,28 +3,25 @@
 @section('title', 'Beranda')
 
 @section('content')
-    <x-admin.page-header title="Beranda" description="Atur isi halaman Beranda di website: bagian utama (hero) dan keunggulan perusahaan.">
-        <x-slot:actions>
-            <x-ui.button :href="route('home')" target="_blank" rel="noopener" variant="secondary" size="sm" class="gap-2">
-                <x-ui.icon name="arrow-up-right" stroke="2" class="h-4 w-4" />
-                Lihat Halaman
-            </x-ui.button>
-        </x-slot:actions>
-    </x-admin.page-header>
+    <x-admin.page-header title="Beranda" description="Atur isi halaman Beranda di website: bagian utama (hero) dan keunggulan perusahaan." />
 
-    <form method="POST" action="{{ route('admin.home.update') }}" enctype="multipart/form-data" class="mt-8 max-w-3xl space-y-8">
+    <form method="POST" action="{{ route('admin.home.update') }}" enctype="multipart/form-data" class="mt-8 space-y-8">
         @csrf
         @method('PUT')
 
-        <x-admin.card title="Bagian Utama (Hero)" description="Foto besar dengan judul di bagian paling atas Beranda. Untuk kata berwarna merah pada judul, apit dengan [[ dan ]], contoh: Mitra [[Solusi Teknologi]] Anda.">
+        <x-admin.card title="Bagian Utama (Hero)" description="Foto besar dengan judul di bagian paling atas Beranda. Tulisan di hero selalu berwarna putih.">
             <div class="space-y-6">
+                <x-admin.section-preview>
+                    <x-web.hero :hero="$content['hero']" />
+                </x-admin.section-preview>
+
                 <div class="space-y-3">
                     <x-ui.file-upload name="hero_image" label="Foto Hero"
                                       :current="$home->hero_image_url"
                                       hint="Opsional. Format JPG, PNG, atau WebP, maksimal 2 MB. Kosongkan jika tidak ingin mengganti foto." />
 
                     @if ($home->hero_image)
-                        <x-ui.checkbox name="remove_hero_image" label="Hapus foto ini (website menampilkan latar hitam polos)"
+                        <x-ui.checkbox name="remove_hero_image" label="Kembalikan ke foto bawaan website (foto saat ini akan dihapus)"
                                        :checked="(bool) old('remove_hero_image', false)" />
                     @endif
                 </div>
@@ -44,20 +41,24 @@
 
         <x-admin.card title="Mengapa Memilih Kami" description="Bagian keunggulan perusahaan di tengah halaman Beranda.">
             <div class="space-y-6">
+                <x-admin.section-preview>
+                    <x-web.home.highlights :intro="$content['highlights_intro']" :highlights="$content['highlights']" />
+                </x-admin.section-preview>
+
                 <x-ui.textarea name="highlights_intro" label="Pengantar" rows="3"
                                :value="old('highlights_intro', $home->highlights_intro)"
                                hint="Opsional. Kalimat pengantar di bawah judul. Maksimal 1000 karakter." />
 
-                <x-admin.repeater name="highlights" :rows="old('highlights', $home->highlights)"
+                <x-admin.repeater name="highlights" :rows="$highlightRows"
                                   title="Daftar Keunggulan"
                                   description="Tiap baris menjadi satu kartu. Kartu tersusun 2 per baris di layar lebar."
                                   add-label="Tambah Keunggulan" row-label="Keunggulan"
                                   empty-text='Belum ada keunggulan. Klik "Tambah Keunggulan" untuk menambahkan.'
                                   :fields="[
-                                      ['key' => 'icon', 'type' => 'select', 'label' => 'Ikon', 'options' => config('admin.group_icons')],
+                                      ['key' => 'icon', 'type' => 'icon', 'label' => 'Ikon', 'options' => config('admin.group_icons')],
                                       ['key' => 'title', 'type' => 'text', 'label' => 'Judul keunggulan', 'placeholder' => 'Judul keunggulan'],
                                       ['key' => 'description', 'type' => 'textarea', 'label' => 'Deskripsi keunggulan', 'rows' => 3, 'placeholder' => 'Penjelasan singkat keunggulan ini'],
-                                      ['key' => 'image', 'type' => 'text', 'label' => 'Link foto latar kartu', 'placeholder' => 'Link foto latar (opsional), diawali https://'],
+                                      ['key' => 'image', 'type' => 'image', 'label' => 'Foto latar kartu'],
                                   ]" />
             </div>
         </x-admin.card>

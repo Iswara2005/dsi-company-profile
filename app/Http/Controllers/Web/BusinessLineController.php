@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Web;
 use App\Http\Controllers\Controller;
 use App\Services\BusinessActivityService;
 use App\Services\BusinessGroupService;
+use App\Services\PageHeroService;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\Request;
 
@@ -13,6 +14,7 @@ class BusinessLineController extends Controller
     public function __construct(
         private BusinessGroupService $businessGroupService,
         private BusinessActivityService $businessActivityService,
+        private PageHeroService $pageHeroService,
     ) {}
 
     /**
@@ -26,6 +28,7 @@ class BusinessLineController extends Controller
         return view('web.business-lines', [
             'selectedGroup' => $selectedGroup,
             'activities' => $this->businessActivityService->activities($selectedGroup['slug'] ?? null),
+            'hero' => $this->pageHeroService->content('business-lines'),
         ]);
     }
 

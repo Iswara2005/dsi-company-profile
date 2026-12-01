@@ -11,7 +11,10 @@ export default (initial = [], blank = {}) => ({
     },
 
     makeRow(row = {}) {
-        return { key: this.nextKey++, ...blank, ...row };
+        const merged = { key: this.nextKey++, ...blank, ...row };
+
+        // saved_url = foto yang sudah tersimpan, dipakai untuk mengembalikan pratinjau jika pilihan file dibatalkan
+        return { ...merged, saved_url: merged.image_url ?? '' };
     },
 
     add() {
@@ -27,5 +30,11 @@ export default (initial = [], blank = {}) => ({
         if (target < 0 || target >= this.rows.length) return;
 
         [this.rows[index], this.rows[target]] = [this.rows[target], this.rows[index]];
+    },
+
+    // Pratinjau foto di baris yang punya isian bertipe 'image'
+    pickImage(row, event) {
+        const file = event.target.files[0];
+        row.image_url = file ? URL.createObjectURL(file) : row.saved_url;
     },
 });

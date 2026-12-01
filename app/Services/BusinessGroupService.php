@@ -5,7 +5,6 @@ namespace App\Services;
 use App\Helpers\SlugHelper;
 use App\Helpers\UploadHelper;
 use App\Models\BusinessGroup;
-use DomainException;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\DB;
@@ -50,18 +49,21 @@ class BusinessGroupService
         }
     }
 
-    // Slug sengaja tidak diubah saat update agar tautan (?kelompok=slug) dan layanan di dalamnya tidak putus
+    // Slug sengaja tidak diubah saat update agar tautan (?kelompok=slug) dan layanan di dalamnya tidak putus.
+    // $resetImage = kembalikan foto ke foto bawaan (hanya untuk kelompok awal yang punya foto bawaan di config)
     public function update(
         BusinessGroup $group,
         array $data,
         ?UploadedFile $image = null,
         ?UploadedFile $iconImage = null,
         bool $removeIconImage = false,
+        bool $resetImage = false,
     ): BusinessGroup {
         $oldImage = $group->image;
         $oldIcon = $group->icon_image;
         $newImage = null;
         $newIcon = null;
+        $defaultImage = $resetImage ? $this->defaultImage($group) : null;
 
         try {
             $newImage = $image ? UploadHelper::store($image, 'business-groups') : null;
@@ -69,6 +71,8 @@ class BusinessGroupService
 
             if ($newImage) {
                 $data['image'] = $newImage;
+            } elseif ($defaultImage) {
+                $data['image'] = $defaultImage;
             }
 
             if ($newIcon) {
@@ -85,7 +89,7 @@ class BusinessGroupService
         }
 
         // Hapus file lama hanya setelah DB berhasil
-        if ($newImage) {
+        if ($newImage || $defaultImage) {
             UploadHelper::delete($oldImage);
         }
 
@@ -96,16 +100,37 @@ class BusinessGroupService
         return $group;
     }
 
+    /**
+     * Hapus kelompok beserta seluruh layanan di dalamnya (layanan terhubung lewat slug kelompok,
+     * jadi tidak boleh dibiarkan yatim). Berlaku untuk semua kelompok, termasuk kelompok bawaan.
+     * Semua dihapus dalam satu transaksi; file foto baru dibersihkan setelah database berhasil.
+     */
     public function delete(BusinessGroup $group): void
     {
-        // Pengaman: layanan memakai slug kelompok, jadi kelompok yang masih dipakai tidak boleh dihapus
-        if ($group->activities()->exists()) {
-            throw new DomainException('Kelompok masih dipakai oleh layanan.');
-        }
+        $files = [$group->image, $group->icon_image];
 
-        $group->delete();
-        UploadHelper::delete($group->image);
-        UploadHelper::delete($group->icon_image);
+        DB::transaction(function () use ($group, &$files) {
+            // Satu per satu (bukan massal) agar tiap layanan yang terhapus tetap tercatat di log aktivitas
+            foreach ($group->activities()->get() as $activity) {
+                $files[] = $activity->image;
+                $activity->delete();
+            }
+
+            $group->delete();
+        });
+
+        foreach ($files as $file) {
+            UploadHelper::delete($file);
+        }
+    }
+
+    /**
+     * Foto bawaan kelompok: link foto dari config/company.php untuk kelompok awal (dicari lewat slug).
+     * Null untuk kelompok buatan admin, karena tidak punya foto bawaan.
+     */
+    public function defaultImage(BusinessGroup $group): ?string
+    {
+        return collect(config('company.business_groups'))->firstWhere('slug', $group->slug)['image'] ?? null;
     }
 
     /**

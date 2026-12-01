@@ -27,9 +27,9 @@ class HomePage extends Model
         ];
     }
 
-    /** Link foto hero siap pakai. Null jika tidak ada foto. */
+    /** Link foto hero siap pakai. Jika admin belum mengisi foto, dipakai foto bawaan dari config/company.php (heroes.home.image, link Unsplash). */
     protected function heroImageUrl(): Attribute
     {
-        return Attribute::get(fn () => UploadHelper::url($this->hero_image));
+        return Attribute::get(fn () => UploadHelper::url($this->hero_image) ?? config('company.heroes.home.image'));
     }
 }

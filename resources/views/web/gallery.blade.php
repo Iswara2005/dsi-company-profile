@@ -4,7 +4,7 @@
 
 @section('content')
 
-<x-web.hero :hero="config('company.heroes.gallery')" />
+<x-web.hero :hero="$hero" />
 
 
 {{-- ============ GALERI FOTO ============ --}}

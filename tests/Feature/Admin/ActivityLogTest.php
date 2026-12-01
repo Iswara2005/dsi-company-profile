@@ -86,19 +86,22 @@ class ActivityLogTest extends TestCase
         $this->assertDatabaseCount('activity_logs', 1);
     }
 
-    public function test_dashboard_menampilkan_judul_tab_dan_jumlah(): void
+    public function test_dashboard_menampilkan_judul_filter_dan_jumlah(): void
     {
         $user = User::factory()->create(['name' => 'Budi Admin']);
         $this->post('/login', ['email' => $user->email, 'password' => 'password']);
         $gallery = Gallery::create(['title' => 'Judul Lama', 'image' => 'https://example.com/a.jpg']);
         $gallery->update(['title' => 'Judul Baru']);
 
+        // Filter berupa dropdown: angka jumlah ada di badge terpisah, jadi dicek lewat data yang dikirim ke view.
+        // 3 aktivitas = login + tambah foto + ubah foto, dan 1 di antaranya berjenis "mengubah".
         $this->get('/admin/dashboard')
             ->assertOk()
             ->assertSee('Riwayat Aktivitas')
-            ->assertSee('Semua (3)')
-            ->assertSee('Mengubah (1)')
-            ->assertSee('Keterangan');
+            ->assertSee('Semua aktivitas')
+            ->assertSee('Mengubah')
+            ->assertSee('Keterangan')
+            ->assertViewHas('counts', fn (array $counts) => $counts['all'] === 3 && $counts['updated'] === 1);
     }
 
     public function test_dashboard_menampilkan_baris_login(): void

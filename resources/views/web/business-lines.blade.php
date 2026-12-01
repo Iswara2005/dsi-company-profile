@@ -4,7 +4,7 @@
 
 @section('content')
 
-<x-web.hero :hero="config('company.heroes.business-lines')" />
+<x-web.hero :hero="$hero" />
 
 
 {{-- ============ PILIH KELOMPOK BIDANG USAHA ============ --}}

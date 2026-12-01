@@ -9,7 +9,7 @@ use Illuminate\Support\Collection;
 
 class ActivityLogService
 {
-    public function paginate(?string $action = null, int $perPage = 20): LengthAwarePaginator
+    public function paginate(?string $action = null, int $perPage = 8): LengthAwarePaginator
     {
         return ActivityLog::with('user')
             ->when($action, fn (Builder $query, string $action) => $query->where('action', $action))

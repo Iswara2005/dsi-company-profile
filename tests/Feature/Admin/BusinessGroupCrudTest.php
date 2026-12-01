@@ -221,17 +221,44 @@ class BusinessGroupCrudTest extends TestCase
         Storage::disk('public')->assertMissing('business-groups/icons/lama.png');
     }
 
-    public function test_kelompok_yang_masih_dipakai_layanan_tidak_bisa_dihapus(): void
+    public function test_menghapus_kelompok_ikut_menghapus_layanan_di_dalamnya_beserta_filenya(): void
+    {
+        $this->login();
+        Storage::disk('public')->put('business-activities/lama.jpg', 'x');
+        $group = $this->makeGroup();
+        $activity = $this->makeActivity($group->slug);
+        $activity->update(['image' => 'business-activities/lama.jpg']);
+
+        $this->delete(route('admin.business-groups.destroy', $group))
+            ->assertRedirect(route('admin.business-groups.index'))
+            ->assertSessionHas('success');
+
+        $this->assertModelMissing($group);
+        $this->assertModelMissing($activity);
+        Storage::disk('public')->assertMissing('business-activities/lama.jpg');
+    }
+
+    public function test_menghapus_kelompok_tidak_menghapus_layanan_kelompok_lain(): void
     {
         $this->login();
         $group = $this->makeGroup();
         $this->makeActivity($group->slug);
 
-        $this->delete(route('admin.business-groups.destroy', $group))
-            ->assertRedirect()
-            ->assertSessionHas('error');
+        $other = $this->makeGroup(['slug' => 'kelompok-lain', 'title' => 'Kelompok Lain', 'sort_order' => 2]);
+        $otherActivity = BusinessActivity::create([
+            'group_slug' => $other->slug,
+            'slug' => 'layanan-lain',
+            'title' => 'Layanan Lain',
+            'short' => 'Ringkasan.',
+            'description' => 'Deskripsi.',
+            'sort_order' => 2,
+        ]);
 
-        $this->assertModelExists($group);
+        $this->delete(route('admin.business-groups.destroy', $group))
+            ->assertRedirect(route('admin.business-groups.index'));
+
+        $this->assertModelExists($other);
+        $this->assertModelExists($otherActivity);
     }
 
     public function test_admin_dapat_menyimpan_urutan_baru(): void

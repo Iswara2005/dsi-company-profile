@@ -3,7 +3,7 @@
 @section('title', 'Foto Galeri')
 
 @section('content')
-    <x-admin.page-header title="Foto Galeri" description="Tahan ikon ≡ di kiri lalu geser baris untuk memindahkan posisi foto. Urutan tersimpan otomatis dan sama dengan tampilan di halaman Galeri.">
+    <x-admin.page-header title="Foto Galeri" description="Atur bagian utama (hero) halaman Galeri, lalu tahan ikon ≡ di kiri daftar foto dan geser baris untuk memindahkan posisi foto. Urutan tersimpan otomatis dan sama dengan tampilan di halaman Galeri.">
         <x-slot:actions>
             <x-ui.button :href="route('admin.galleries.create')" size="sm" class="gap-2">
                 <x-ui.icon name="plus" stroke="2.5" class="h-4 w-4" />
@@ -11,6 +11,8 @@
             </x-ui.button>
         </x-slot:actions>
     </x-admin.page-header>
+
+    <x-admin.hero-editor page="gallery" :hero="$hero" :content="$heroContent" class="mt-8" />
 
     <x-admin.card flush class="mt-8">
         @if ($galleries->isEmpty())

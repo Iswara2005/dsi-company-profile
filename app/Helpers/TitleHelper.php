@@ -31,6 +31,15 @@ class TitleHelper
         return new HtmlString(e($match[1]).self::mark($match[2]).e($match[3]));
     }
 
+    /**
+     * Judul tanpa warna: penanda [[ ]] dibuang, teks di dalamnya tampil biasa. Dipakai di hero (judul putih penuh).
+     * Hasilnya teks biasa; di-escape oleh Blade saat ditampilkan.
+     */
+    public static function plain(string $title): string
+    {
+        return trim(preg_replace('/\s+/', ' ', str_replace(['[[', ']]'], '', $title)));
+    }
+
     private static function mark(string $text): string
     {
         return '<span class="text-brand-red">'.e($text).'</span>';

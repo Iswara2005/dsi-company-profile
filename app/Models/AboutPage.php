@@ -29,16 +29,16 @@ class AboutPage extends Model
         ];
     }
 
-    /** Link foto profil siap pakai. Null jika tidak ada foto. */
+    /** Link foto profil siap pakai. Jika admin belum mengisi foto, dipakai foto bawaan dari config/company.php (about.image). */
     protected function imageUrl(): Attribute
     {
-        return Attribute::get(fn () => UploadHelper::url($this->image));
+        return Attribute::get(fn () => UploadHelper::url($this->image) ?? config('company.about.image'));
     }
 
-    /** Link foto latar bagian Keunggulan. Null jika tidak ada foto. */
+    /** Link foto latar bagian Keunggulan. Jika admin belum mengisi foto, dipakai foto bawaan dari config/company.php (about.advantages_image). */
     protected function advantagesImageUrl(): Attribute
     {
-        return Attribute::get(fn () => UploadHelper::url($this->advantages_image));
+        return Attribute::get(fn () => UploadHelper::url($this->advantages_image) ?? config('company.about.advantages_image'));
     }
 
     /** Profil dipecah per paragraf (dipisah satu baris kosong). */

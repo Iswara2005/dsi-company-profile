@@ -16,7 +16,11 @@ class ContactController extends Controller
 
     public function edit(): View
     {
-        return view('admin.contact.edit', ['contact' => $this->contactService->contact()]);
+        // 'contact' = data untuk form, 'content' = bentuk yang sama dengan halaman publik (untuk gambaran di atas form)
+        return view('admin.contact.edit', [
+            'contact' => $this->contactService->contact(),
+            'content' => $this->contactService->content(),
+        ]);
     }
 
     public function update(UpdateContactPageRequest $request): RedirectResponse

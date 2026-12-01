@@ -6,6 +6,7 @@ use App\Models\BusinessGroup;
 use App\Models\ContactPage;
 use App\Models\Gallery;
 use App\Models\HomePage;
+use App\Models\PageHero;
 use App\Models\User;
 
 return [
@@ -34,12 +35,22 @@ return [
 
     ],
 
+    // Halaman yang hero-nya diatur lewat tabel page_heroes (Beranda dan Kontak punya tabel sendiri).
+    // Kunci = nilai kolom page. 'edit_route' = halaman CMS tempat form hero berada,
+    // 'button_route' = tujuan tombol hero di website, 'button_target' = nama tujuan itu untuk keterangan di form.
+    'page_heroes' => [
+        'about' => ['label' => 'Tentang Kami', 'edit_route' => 'admin.about.edit', 'button_route' => 'business-lines', 'button_target' => 'Bidang Usaha'],
+        'business-lines' => ['label' => 'Layanan', 'edit_route' => 'admin.business-activities.index', 'button_route' => 'contact', 'button_target' => 'Kontak'],
+        'gallery' => ['label' => 'Foto Galeri', 'edit_route' => 'admin.galleries.index', 'button_route' => 'contact', 'button_target' => 'Kontak'],
+    ],
+
     // Nama data dalam bahasa Indonesia untuk daftar aktivitas (kunci = class model).
     // User::class dipakai oleh catatan login/logout: "Budi masuk ke panel admin".
     'subject_labels' => [
         HomePage::class => 'halaman Beranda',
         AboutPage::class => 'halaman Tentang Kami',
         ContactPage::class => 'halaman Kontak',
+        PageHero::class => 'hero halaman',
         Gallery::class => 'foto galeri',
         BusinessActivity::class => 'layanan',
         BusinessGroup::class => 'kelompok usaha',
@@ -102,6 +113,7 @@ return [
         'clock' => 'Jam',
         'photo' => 'Foto',
         'squares' => 'Kotak',
+        'check-circle' => 'Centang',
     ],
 
     // Akun admin awal untuk `php artisan db:seed`. Ganti lewat .env, jangan pakai nilai bawaan di production.

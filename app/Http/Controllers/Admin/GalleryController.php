@@ -8,18 +8,24 @@ use App\Http\Requests\Admin\StoreGalleryRequest;
 use App\Http\Requests\Admin\UpdateGalleryRequest;
 use App\Models\Gallery;
 use App\Services\GalleryService;
+use App\Services\PageHeroService;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Throwable;
 
 class GalleryController extends Controller
 {
-    public function __construct(private GalleryService $galleryService) {}
+    public function __construct(
+        private GalleryService $galleryService,
+        private PageHeroService $pageHeroService,
+    ) {}
 
     public function index(): View
     {
         return view('admin.galleries.index', [
             'galleries' => $this->galleryService->paginate(),
+            'hero' => $this->pageHeroService->hero('gallery'),
+            'heroContent' => $this->pageHeroService->content('gallery'),
         ]);
     }
 

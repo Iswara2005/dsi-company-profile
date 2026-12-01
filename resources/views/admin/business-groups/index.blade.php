@@ -41,9 +41,9 @@
                                 <x-ui.confirm-delete
                                     :action="route('admin.business-groups.destroy', $group)"
                                     :title="'Hapus '.$group->title.'?'"
-                                    message="Kelompok ini akan dihapus permanen dari website."
-                                    :disabled="$group->activities_count > 0"
-                                    :reason="'Masih dipakai '.$group->activities_count.' layanan. Pindahkan atau hapus layanannya dulu.'" />
+                                    :message="$group->activities_count > 0
+                                        ? 'Kelompok ini beserta '.$group->activities_count.' layanan di dalamnya akan dihapus permanen dari website dan tidak dapat dikembalikan.'
+                                        : 'Kelompok ini akan dihapus permanen dari website.'" />
                             </div>
                         </td>
                     </x-admin.sortable-row>

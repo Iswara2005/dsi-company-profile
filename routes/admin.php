@@ -7,6 +7,7 @@ use App\Http\Controllers\Admin\ContactController;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\GalleryController;
 use App\Http\Controllers\Admin\HomeController;
+use App\Http\Controllers\Admin\PageHeroController;
 use Illuminate\Support\Facades\Route;
 
 Route::middleware('auth')->prefix('admin')->name('admin.')->group(function () {
@@ -37,5 +38,8 @@ Route::middleware('auth')->prefix('admin')->name('admin.')->group(function () {
     Route::get('contact', [ContactController::class, 'edit'])->name('contact.edit');
     Route::put('contact', [ContactController::class, 'update'])->name('contact.update');
 
-    // Route modul baru ditambahkan di bawah ini
+    // Hero Tentang Kami, Layanan, dan Galeri: satu route untuk ketiganya, {page} dibatasi ke kunci di config/admin.php
+    Route::put('page-heroes/{page}', [PageHeroController::class, 'update'])
+        ->whereIn('page', array_keys(config('admin.page_heroes')))
+        ->name('page-heroes.update');
 });
