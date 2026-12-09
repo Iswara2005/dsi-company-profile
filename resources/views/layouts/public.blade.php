@@ -3,8 +3,7 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>@yield('title', config('company.name'))</title>
-    <meta name="description" content="{{ config('company.description') }}">
+    <x-web.seo :schema="$schema" />
     <link rel="icon" href="{{ asset('images/logo.png') }}">
     <link rel="preconnect" href="https://images.unsplash.com">
     @vite(['resources/css/app.css', 'resources/js/app.js'])

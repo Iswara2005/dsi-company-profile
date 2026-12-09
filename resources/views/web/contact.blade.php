@@ -1,6 +1,8 @@
 @extends('layouts.public')
 
 @section('title', 'Kontak | '.config('company.name'))
+@section('description', Str::limit((string) $contact['hero']['description'], 160))
+@section('og_image', (string) $contact['hero']['image'])
 
 @section('content')
 

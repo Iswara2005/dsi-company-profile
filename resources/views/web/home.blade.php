@@ -1,6 +1,8 @@
 @extends('layouts.public')
 
 @section('title', config('company.name').' | Perdagangan Besar & Konsultasi IoT')
+@section('description', Str::limit((string) $home['hero']['description'], 160))
+@section('og_image', (string) $home['hero']['image'])
 
 @section('content')
 

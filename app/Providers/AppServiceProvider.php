@@ -5,6 +5,7 @@ namespace App\Providers;
 use App\Listeners\LogAuthActivity;
 use App\Services\BusinessGroupService;
 use App\Services\ContactService;
+use App\Services\SeoService;
 use Illuminate\Auth\Events\Login;
 use Illuminate\Auth\Events\Logout;
 use Illuminate\Contracts\View\View as ViewContract;
@@ -37,6 +38,14 @@ class AppServiceProvider extends ServiceProvider
         // Sama seperti di atas: dikirim dari satu tempat agar tidak ditulis ulang di setiap controller.
         View::composer(['layouts.public', 'web.*', 'components.web.cta-band'], function (ViewContract $view) {
             $view->with('contact', app(ContactService::class)->content());
+        });
+
+        // Data terstruktur (JSON-LD) perusahaan untuk <head> semua halaman publik.
+        // Memakai $contact dari composer di atas; fallback ke ContactService jika urutan composer berubah.
+        View::composer('layouts.public', function (ViewContract $view) {
+            $contact = $view->getData()['contact'] ?? app(ContactService::class)->content();
+
+            $view->with('schema', app(SeoService::class)->organizationSchema($contact));
         });
 
         // Login dan logout admin dicatat ke riwayat aktivitas

@@ -8,7 +8,7 @@
         <div class="group relative isolate">
             <div class="relative overflow-hidden bg-brand-black transition-shadow duration-300 hover:shadow-[0_0_0_3px_var(--color-brand-red),0_0_28px_4px_rgba(250,2,3,0.45)] motion-reduce:transition-none">
                 @if ($image)
-                    <img src="{{ $image }}" alt="" loading="lazy"
+                    <img src="{{ $image }}" alt="Profil {{ config('company.name') }}" loading="lazy"
                          class="aspect-[4/3] w-full object-cover grayscale-[40%] transition duration-700 ease-out group-hover:scale-105 group-hover:grayscale-0 motion-reduce:transition-none">
                 @else
                     <div class="aspect-[4/3] w-full" aria-hidden="true"></div>

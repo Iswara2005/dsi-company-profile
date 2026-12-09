@@ -1,6 +1,8 @@
 @extends('layouts.public')
 
 @section('title', ($selectedGroup ? $selectedGroup['title'].' | ' : 'Bidang Usaha | ').config('company.name'))
+@section('description', Str::limit((string) ($selectedGroup['summary'] ?? $hero['description']), 160))
+@section('og_image', (string) $hero['image'])
 
 @section('content')
 

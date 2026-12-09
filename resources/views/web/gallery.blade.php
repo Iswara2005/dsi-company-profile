@@ -1,6 +1,8 @@
 @extends('layouts.public')
 
 @section('title', 'Galeri | '.config('company.name'))
+@section('description', Str::limit((string) $hero['description'], 160))
+@section('og_image', (string) $hero['image'])
 
 @section('content')
 

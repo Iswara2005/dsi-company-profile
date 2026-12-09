@@ -1,0 +1,8 @@
+SITEMAP DISEDERHANAKAN (tanpa changefreq & priority)
+
+1. Salin isi zip ini ke root projek (timpa):
+     app/Http/Controllers/Web/SeoController.php
+2. Jalankan:
+     php artisan route:clear
+     php artisan test --filter=SeoTest
+3. Cek: http://127.0.0.1:8000/sitemap.xml

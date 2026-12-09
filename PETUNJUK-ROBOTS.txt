@@ -1,0 +1,15 @@
+PERBAIKAN ROBOTS.TXT - PT. Dwi Srikandi Indonesia
+
+Masalah: public/robots.txt isinya skrip .bat, bukan aturan robots.
+Perbaikan: file itu ditimpa dengan aturan yang benar (Disallow /admin dan /login).
+
+Setelah timpa, jalankan (di folder projek):
+  php artisan route:clear
+  php artisan view:clear
+  php artisan test --filter=SeoTest
+
+Cek di browser (php artisan serve harus jalan):
+  http://127.0.0.1:8000/robots.txt   -> harus berisi User-agent, Disallow /admin, Disallow /login
+  http://127.0.0.1:8000/sitemap.xml  -> harus berisi daftar halaman
+
+Sebelum online: ubah APP_URL di .env ke domain asli, lalu php artisan config:clear

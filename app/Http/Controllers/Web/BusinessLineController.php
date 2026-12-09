@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Services\BusinessActivityService;
 use App\Services\BusinessGroupService;
 use App\Services\PageHeroService;
+use App\Services\SeoService;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\Request;
 
@@ -15,6 +16,7 @@ class BusinessLineController extends Controller
         private BusinessGroupService $businessGroupService,
         private BusinessActivityService $businessActivityService,
         private PageHeroService $pageHeroService,
+        private SeoService $seoService,
     ) {}
 
     /**
@@ -50,6 +52,11 @@ class BusinessLineController extends Controller
             'activity' => $activity,
             'group' => $group,
             'relatedActivities' => $this->businessActivityService->relatedActivities($activity),
+            'breadcrumb' => $this->seoService->breadcrumbSchema([
+                ['name' => 'Beranda', 'url' => route('home')],
+                ['name' => 'Bidang Usaha', 'url' => route('business-lines')],
+                ['name' => $activity['title'], 'url' => route('business-lines.show', $activity['slug'])],
+            ]),
             'hero' => [
                 'image' => $activity['cover_hero'],
                 'title' => $group['title'],

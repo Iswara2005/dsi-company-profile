@@ -1,6 +1,12 @@
 @extends('layouts.public')
 
 @section('title', $activity['title'].' | '.config('company.name'))
+@section('description', Str::limit((string) $activity['short'], 160))
+@section('og_image', (string) $activity['cover_hero'])
+
+@push('structured-data')
+    <x-web.json-ld :data="$breadcrumb" />
+@endpush
 
 @section('content')
 

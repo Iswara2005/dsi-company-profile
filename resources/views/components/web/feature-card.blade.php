@@ -16,7 +16,7 @@
     <{{ $tag }} @if ($href) href="{{ $href }}" @endif {{ $attributes->merge(['class' => 'group relative isolate block aspect-[4/5] overflow-hidden rounded-2xl bg-brand-black focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand-red']) }}>
 
         @if ($image)
-            <img src="{{ $image }}" alt="" loading="lazy"
+            <img src="{{ $image }}" alt="{{ $title }}" loading="lazy"
                  class="absolute inset-0 -z-10 h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-105 group-focus-visible:scale-105 motion-reduce:transition-none">
         @endif
 
@@ -46,7 +46,7 @@
         {{-- Foto. Garis merah di dasar foto memanjang saat kursor di atas kartu --}}
         <div class="relative aspect-[16/10] overflow-hidden bg-brand-black">
             @if ($image)
-                <img src="{{ $image }}" alt="" loading="lazy"
+                <img src="{{ $image }}" alt="{{ $title }}" loading="lazy"
                      class="h-full w-full object-cover grayscale-[30%] transition duration-700 ease-out group-hover:scale-110 group-hover:grayscale-0 motion-reduce:transition-none">
             @endif
             <div class="absolute inset-x-0 bottom-0 h-1 w-0 bg-brand-red transition-all duration-500 group-hover:w-full motion-reduce:transition-none" aria-hidden="true"></div>

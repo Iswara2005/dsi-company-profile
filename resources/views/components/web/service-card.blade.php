@@ -11,7 +11,7 @@
                     @click="$dispatch('lightbox-open', { src: @js($fullImage ?? $image), title: @js($title) })"
                     aria-label="Perbesar foto {{ $title }}"
                     class="relative z-10 block h-full w-full cursor-zoom-in focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-white">
-                <img src="{{ $image }}" alt="" loading="lazy"
+                <img src="{{ $image }}" alt="{{ $title }}" loading="lazy"
                      class="h-full w-full object-cover grayscale-[30%] transition duration-700 ease-out group-hover:scale-110 group-hover:grayscale-0 motion-reduce:transition-none">
 
                 <span class="pointer-events-none absolute right-3 top-3 flex h-9 w-9 items-center justify-center bg-brand-black/70 text-white transition-colors duration-300 group-hover:bg-brand-red motion-reduce:transition-none">
